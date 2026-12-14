@@ -1,0 +1,13 @@
+ProductID,ProductName,Category,UnitCost,ListPrice,IsActive
+P001,Hydraulic Pump 1,Components,250,400,true
+P002,Control Valve 2,Electrical,287,461,true
+P003,Drive Motor 3,Mechanical,324,522,true
+P004,Steel Housing 4,Components,361,583,true
+P005,Sensor Unit 5,Electrical,398,644,true
+P006,Bearing Kit 6,Mechanical,435,705,true
+P007,Hydraulic Pump 7,Components,472,766,true
+P008,Control Valve 8,Electrical,509,827,true
+P009,Drive Motor 9,Mechanical,546,888,true
+P010,Steel Housing 10,Components,583,949,true
+P011,Sensor Unit 11,Electrical,620,1010,true
+P012,Bearing Kit 12,Mechanical,657,1071,true
