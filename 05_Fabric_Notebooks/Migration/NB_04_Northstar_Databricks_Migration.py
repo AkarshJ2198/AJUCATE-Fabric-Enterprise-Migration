@@ -11,7 +11,7 @@ print(process_date, batch_id)
 # Cell 2 – Initialize SCD Type 2 target once
 if not spark.catalog.tableExists("silver_customer_scd2"):
     seed = (
-        spark.table("silver_customer")
+        spark.table("bronze_customer")
         .withColumn("StartDate", F.to_date("EffectiveDate"))
         .withColumn("EndDate", F.lit(None).cast("date"))
         .withColumn("IsCurrent", F.lit(True))
