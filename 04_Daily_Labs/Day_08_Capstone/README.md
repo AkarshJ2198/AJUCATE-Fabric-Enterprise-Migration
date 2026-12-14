@@ -24,7 +24,7 @@ Northstar leadership has approved a Fabric modernization pilot. Your team must d
 
 ## Prerequisites
 
-Complete Days 1–7. Use the repository's synthetic data only. The Skillable VM may be reset, so keep all notebook source and evidence outside the temporary VM.
+Complete Days 1–7. Use the repository's synthetic data only. The Skillable VM may be reset, so keep all notebook source and evidence outside the temporary VM. Use the [NB_08_Northstar_Capstone_Reconciliation.py notebook](../../05_Fabric_Notebooks/Capstone/NB_08_Northstar_Capstone_Reconciliation.py) for the final reconciliation evidence.
 
 ## Task 1 – Confirm the environment and source package
 
