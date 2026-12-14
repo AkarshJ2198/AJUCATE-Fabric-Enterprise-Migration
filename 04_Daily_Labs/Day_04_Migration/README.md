@@ -114,15 +114,16 @@ display(changed)
 3. Expire current versions for changed customers:
 
 ```python
-changed_keys = changed.select("CustomerID").distinct()
+changed_keys = changed.select("CustomerID", "EffectiveDate").distinct()
 expire_condition = (
-    F.col("t.CustomerID") == F.col("s.CustomerID")
-) & F.col("t.IsCurrent")
+    (F.col("t.CustomerID") == F.col("s.CustomerID"))
+    & F.col("t.IsCurrent")
+)
 
 (DeltaTable.forName(spark, "silver_customer_scd2").alias("t")
  .merge(changed_keys.alias("s"), expire_condition)
  .whenMatchedUpdate(set={
-     "EndDate": "date_sub(current_date(), 1)",
+     "EndDate": "date_sub(s.EffectiveDate, 1)",
      "IsCurrent": "false"
  })
  .execute())
