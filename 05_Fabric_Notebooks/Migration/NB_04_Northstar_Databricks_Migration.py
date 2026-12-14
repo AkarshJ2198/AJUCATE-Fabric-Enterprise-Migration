@@ -45,13 +45,13 @@ changed = comparison.filter(tracked_diff).select("s.*").dropDuplicates(["Custome
 display(changed)
 
 # Cell 4 – Expire current version for changed existing keys
-changed_keys = changed.select("CustomerID").distinct()
+changed_keys = changed.select("CustomerID", "EffectiveDate").distinct()
 target = DeltaTable.forName(spark, "silver_customer_scd2")
 (target.alias("t")
  .merge(changed_keys.alias("s"),
         "t.CustomerID = s.CustomerID AND t.IsCurrent = true")
  .whenMatchedUpdate(set={
-     "EndDate": "date_sub(current_date(), 1)",
+     "EndDate": "date_sub(s.EffectiveDate, 1)",
      "IsCurrent": "false"
  })
  .execute())
