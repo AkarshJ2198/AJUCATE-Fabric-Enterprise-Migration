@@ -288,6 +288,10 @@ Capture metadata table contents, batch log, MERGE results, rerun-safety assertio
 | Rerun creates duplicates | Confirm merge condition uses the stable business key. |
 | Pipeline cannot execute notebook | Check workspace role, notebook permissions, and capacity. |
 
+## Homework – Incremental processing design
+
+Extend the metadata configuration to a third entity of your choice. Submit the metadata row, source-to-target mapping, merge key, rerun test evidence, and a short explanation of how a failed batch would be recovered without skipping records.
+
 ## Completion checklist
 
 - [ ] Both change files uploaded.
