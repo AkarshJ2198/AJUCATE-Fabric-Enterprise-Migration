@@ -136,9 +136,10 @@ updates = customer_changes.select(
  })
  .execute())
 
-display(spark.table("silver_customer").filter(
-    F.col("CustomerID").isin("C00001", "C00501")
-))
+customer_keys = customer_changes.select("CustomerID").distinct()
+display(
+    spark.table("silver_customer").join(customer_keys, "CustomerID", "inner")
+)
 ```
 
 3. Verify the updated customer has the new segment/location from the change file.
@@ -228,18 +229,26 @@ display(spark.table("etl_batch_log"))
 4. Run:
 
 ```python
-assert spark.table("silver_customer").filter(
-    F.col("CustomerID") == "C00501"
-).count() == 1
+customer_insert_keys = customer_changes.filter(
+    F.upper("ChangeType") == "INSERT"
+).select("CustomerID").distinct()
 
-assert spark.table("silver_salesorder").filter(
-    F.col("SalesOrderID") == "SO0010001"
-).count() == 1
+order_insert_keys = order_changes.filter(
+    F.upper("ChangeType") == "INSERT"
+).select("SalesOrderID").distinct()
 
-print("Idempotency checks passed.")
-```
+customer_insert_counts = customer_insert_keys.join(
+    spark.table("silver_customer").groupBy("CustomerID").count(),
+    "CustomerID", "left"
+)
+order_insert_counts = order_insert_keys.join(
+    spark.table("silver_salesorder").groupBy("SalesOrderID").count(),
+    "SalesOrderID", "left"
+)
 
-If you generated a dataset with non-default customer/order counts, replace the sample new IDs with the actual IDs in your change files.
+assert customer_insert_counts.filter(F.col("count") != 1).count() == 0
+assert order_insert_counts.filter(F.col("count") != 1).count() == 0
+print("Idempotency checks passed for the actual inserted business keys.")
 
 ## Task 8 – Create a Fabric pipeline
 
