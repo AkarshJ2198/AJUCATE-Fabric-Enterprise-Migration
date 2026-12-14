@@ -1,6 +1,7 @@
 # Fabric Notebook: NB_08_Northstar_Capstone_Reconciliation
 # Attach lh_northstar_manufacturing. Execute after the full capstone pipeline.
 from pyspark.sql import functions as F
+from datetime import datetime
 
 CAPSTONE_RUN_ID = "NORTHSTAR_CAPSTONE_001"
 
@@ -88,7 +89,7 @@ evidence = [(
     int(spark.table("gold_fact_inventory").count()),
     int(spark.table("gold_fact_production").count()),
     "RECONCILED",
-    F.current_timestamp()
+    datetime.utcnow()
 )]
 evidence_df = spark.createDataFrame(
     evidence,
