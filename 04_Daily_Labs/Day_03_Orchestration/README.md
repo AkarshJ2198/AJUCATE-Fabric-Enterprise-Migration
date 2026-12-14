@@ -24,6 +24,7 @@ Northstar receives daily extracts. A new customer may arrive, an existing custom
 ## Prerequisites
 
 1. Complete Day 2 and verify `silver_customer` and `silver_salesorder` exist.
+2. Open the [NB_03_Northstar_Incremental_Load.py starter source](../../05_Fabric_Notebooks/Orchestration/NB_03_Northstar_Incremental_Load.py); copy its cells into the Fabric notebook you create below.
 2. Download the generated dataset's `Incremental_Load` folder from the repository package. The deterministic generator creates `Customer_Changes_20260401.csv` and `SalesOrder_Changes_20260401.csv`.
 3. Confirm the Lakehouse `lh_northstar_manufacturing` is available.
 
