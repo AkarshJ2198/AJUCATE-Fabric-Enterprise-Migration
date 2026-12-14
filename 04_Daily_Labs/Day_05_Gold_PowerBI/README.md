@@ -169,6 +169,10 @@ Add a month-over-month sales comparison measure and a production yield trend. Do
 | Semantic model option missing | Confirm workspace permissions and tenant feature availability. |
 | Report cannot be saved | Check workspace role and licensing/capacity. |
 
+## Homework – Business analytics deliverable
+
+Submit the report or semantic-model design, DAX measures, SQL reconciliation outputs, and a one-page note explaining the business meaning of Total Sales, Average Order Value, Production Attainment, and Reject Rate.
+
 ## Completion checklist
 
 - [ ] Gold row counts and fact grain validated.
