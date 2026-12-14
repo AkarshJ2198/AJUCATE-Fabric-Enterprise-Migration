@@ -116,6 +116,18 @@ Create a file named `Northstar_Release_Checklist.md` with:
 
 Do not deliberately break a shared workspace.
 
+## Task 8 – Execute release smoke tests
+
+1. After the release candidate is available in the workspace, create a Fabric notebook named `NB_07_Northstar_Release_Validation`.
+2. Attach `lh_northstar_manufacturing`.
+3. Open the [NB_07_Northstar_Release_Validation.py source](../../05_Fabric_Notebooks/Operations/NB_07_Northstar_Release_Validation.py).
+4. Copy the cells into the Fabric notebook and run them in order.
+5. Confirm all required tables exist.
+6. Confirm SalesOrderDetailID is unique and non-null in the Sales fact.
+7. Confirm CustomerID and ProductID foreign keys resolve to Gold dimensions.
+8. Review the release validation log and capture the result.
+9. If a required asset is missing or a smoke test fails, mark the release as blocked and follow the rollback plan.
+
 ## Practice exercise
 
 Create a permission matrix for the Northstar personas and data layers. Include the reason each permission is required.
