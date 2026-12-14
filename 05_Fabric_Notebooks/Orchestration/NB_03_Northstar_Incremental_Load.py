@@ -7,10 +7,31 @@ from datetime import datetime
 INCREMENTAL_DIR = "Files/Source/Incremental_Load"
 BATCH_ID = "BATCH_20260401"
 
-# Cell 1 – Read and inspect customer changes
+# Cell 1 – Create/read metadata configuration and resolve source paths
+if not spark.catalog.tableExists("etl_load_metadata"):
+    metadata_seed = [
+        ("Customer", "Customer_Changes_20260401.csv", "silver_customer", "CustomerID", BATCH_ID, "PENDING"),
+        ("SalesOrder", "SalesOrder_Changes_20260401.csv", "silver_salesorder", "SalesOrderID", BATCH_ID, "PENDING")
+    ]
+    metadata_schema = (
+        "EntityName STRING, FileName STRING, TargetTable STRING, "
+        "BusinessKey STRING, BatchID STRING, Status STRING"
+    )
+    spark.createDataFrame(metadata_seed, metadata_schema).write.format("delta").saveAsTable(
+        "etl_load_metadata"
+    )
+
+metadata_rows = spark.table("etl_load_metadata").filter(
+    F.col("BatchID") == BATCH_ID
+).collect()
+config = {row["EntityName"]: row.asDict() for row in metadata_rows}
+customer_config = config["Customer"]
+order_config = config["SalesOrder"]
+
+# Cell 2 – Read and inspect customer changes
 customer_changes = (
     spark.read.option("header", True).option("inferSchema", True)
-    .csv(f"{INCREMENTAL_DIR}/Customer_Changes_20260401.csv")
+    .csv(f"{INCREMENTAL_DIR}/{customer_config['FileName']}")
     .withColumn("CreditLimit", F.col("CreditLimit").cast("decimal(12,2)"))
     .withColumn("EffectiveDate", F.to_date("EffectiveDate"))
     .withColumn("IsActive", F.col("IsActive").cast("boolean"))
@@ -22,7 +43,7 @@ customer_updates = customer_changes.select(
     "CustomerID", "CustomerName", "Segment", "City", "State", "Country",
     "CreditLimit", "EffectiveDate", "IsActive"
 )
-customer_target = DeltaTable.forName(spark, "silver_customer")
+customer_target = DeltaTable.forName(spark, customer_config["TargetTable"])
 (customer_target.alias("t")
  .merge(customer_updates.alias("s"), "t.CustomerID = s.CustomerID")
  .whenMatchedUpdate(set={
@@ -39,17 +60,17 @@ customer_target = DeltaTable.forName(spark, "silver_customer")
  })
  .execute())
 
-# Cell 3 – Read and merge SalesOrder changes
+# Cell 3 – Read and merge SalesOrder changes using its metadata row
 order_changes = (
     spark.read.option("header", True).option("inferSchema", True)
-    .csv(f"{INCREMENTAL_DIR}/SalesOrder_Changes_20260401.csv")
+    .csv(f"{INCREMENTAL_DIR}/{order_config['FileName']}")
     .withColumn("OrderDate", F.to_date("OrderDate"))
 )
 order_updates = order_changes.select(
     "SalesOrderID", "CustomerID", "PlantID", "OrderDate", "OrderStatus", "Currency"
 )
 
-order_target = DeltaTable.forName(spark, "silver_salesorder")
+order_target = DeltaTable.forName(spark, order_config["TargetTable"])
 (order_target.alias("t")
  .merge(order_updates.alias("s"), "t.SalesOrderID = s.SalesOrderID")
  .whenMatchedUpdate(set={
@@ -108,4 +129,4 @@ batch_df = spark.createDataFrame(
 (batch_df.write.format("delta").mode("append").saveAsTable("etl_batch_log"))
 
 display(spark.table("etl_batch_log").orderBy(F.col("StartTime").desc()))
-print("Incremental merge completed. Re-run the MERGE cells to test idempotency.")
+print("Incremental merge completed using source file and target table metadata. Re-run the MERGE cells to test idempotency.")
