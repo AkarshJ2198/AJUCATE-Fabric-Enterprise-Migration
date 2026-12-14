@@ -1,0 +1,5 @@
+PlantID,PlantName,City,State,CapacityUnits
+PL01,Bengaluru Assembly,Bengaluru,Karnataka,12000
+PL02,Pune Components,Pune,Maharashtra,10000
+PL03,Chennai Motors,Chennai,Tamil Nadu,9000
+PL04,Hyderabad Systems,Hyderabad,Telangana,8500
