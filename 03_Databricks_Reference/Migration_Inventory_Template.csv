@@ -1,0 +1,4 @@
+ObjectName,ObjectType,SourceLocation,Inputs,Outputs,Schedule,DatabricksSpecificFeatures,SecurityDependencies,DataQualityRules,TargetFabricItem,MigrationAction,Priority,Status
+nb_bronze_customer,Notebook,dbfs:/mnt/landing/customer.csv,Customer.csv,bronze_customer,Daily,dbutils.fs paths; Delta write,Secret scope if external source,CustomerID not null; unique key,Fabric notebook + Lakehouse,Refactor paths and validate Delta,High,Not Started
+nb_silver_customer,Notebook,delta:bronze_customer,bronze_customer,silver_customer,Daily,Delta MERGE; widgets,Workspace permissions,CustomerID unique; valid credit limit,Fabric notebook,Refactor parameters and MERGE semantics,High,Not Started
+job_sales_pipeline,Workflow,Databricks Jobs,bronze and silver notebooks,gold_sales,Daily,Job task dependencies and retries,Service principal,Row-count reconciliation,Data Factory pipeline,Map dependencies and retry policy,Medium,Not Started
