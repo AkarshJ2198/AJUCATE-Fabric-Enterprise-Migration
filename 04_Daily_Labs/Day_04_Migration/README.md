@@ -249,6 +249,10 @@ Demonstrate that rerunning the same batch does not create duplicate versions.
 | Parameter not passed | Confirm parameter cell and pipeline parameter names. |
 | MERGE duplicate source rows | Deduplicate source changes by key and effective timestamp. |
 
+## Homework – Migration refactoring report
+
+Submit a before/after mapping for at least five Databricks-specific constructs. Include the SCD2 history output, schema-v2 comparison, a rerun test, and a paragraph describing the additional production safeguards required.
+
 ## Completion checklist
 
 - [ ] Databricks constructs assessed.
