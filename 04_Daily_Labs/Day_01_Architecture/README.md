@@ -1,122 +1,318 @@
-# Day 1 – Architecture Assessment and Migration Planning
+---
+lab:
+  title: 'Assess a Databricks manufacturing workload and plan its migration to Microsoft Fabric'
+  module: 'Architecture discovery, workload inventory, target mapping, and migration planning'
+---
 
-**Duration:** 4 hours  
-**Mode:** Learn → Practice → Challenge  
-**Scenario:** Northstar Manufacturing Group is moving its Databricks-style manufacturing analytics estate to Microsoft Fabric.
+# Assess the Northstar Manufacturing Databricks workload and plan its Fabric migration
 
-## Business outcome
+In this exercise, you will act as a data engineer on a migration team. Northstar Manufacturing has a Databricks-style lakehouse with manufacturing, sales, customer, supplier, inventory, and production data. Your responsibility is to assess the workload and design a Fabric target architecture before writing transformation code.
 
-Produce a defensible source-to-target migration assessment. The deliverable is not just a diagram: it must explain workload dependencies, data movement, platform-specific refactoring, security assumptions, validation, and migration risks.
+The exercise uses the synthetic scenario and data dictionary in this repository. You do not need a live Databricks workspace or SQL Server.
+
+**Estimated duration:** 3–4 hours.
 
 ## Learning objectives
 
-By the end of this lab, you can:
-- Explain the source and target medallion architectures.
-- Inventory source tables, notebooks, and orchestration dependencies.
-- Identify Databricks-specific constructs that need refactoring.
-- Map source objects to Fabric items without assuming one-to-one feature parity.
-- Define migration waves, validation gates, and rollback considerations.
+- Identify source entities, their grains, and business keys.
+- Build a source workload inventory.
+- Identify platform-specific dependencies and migration risks.
+- Map Databricks concepts to Fabric candidate services.
+- Design migration waves, validation gates, and rollback options.
 
 ## Prerequisites
 
-- Complete Lab 00.
-- Review the Northstar [business requirements](../../01_Business_Scenario/Business_Requirements.md), [source architecture](../../01_Business_Scenario/Source_Architecture.md), and [target architecture](../../01_Business_Scenario/Target_Architecture.md).
-- Download the repository ZIP or clone the repository.
-- No live Databricks or SQL Server connection is required.
+1. Complete [Lab 00 – Environment Setup](../../00_Getting_Started/Lab_00_Environment_Setup.md).
+2. Read [Northstar business requirements](../../01_Business_Scenario/Business_Requirements.md).
+3. Read [Source architecture](../../01_Business_Scenario/Source_Architecture.md) and [Target architecture](../../01_Business_Scenario/Target_Architecture.md).
+4. Download or clone the learner repository.
+5. Open the migration inventory template located at [Migration_Inventory_Template.csv](../../03_Databricks_Reference/Migration_Inventory_Template.csv).
 
-## Architecture exercise
+## Scenario summary
 
-Use this logical source flow:
+Northstar has the following source entities:
 
-Operational extracts → landing → Databricks Bronze Delta → Silver conformed data → Gold model → BI.
-
-Design the target flow:
-
-File extracts → OneLake/Lakehouse Files → Fabric Bronze → Fabric Silver → Fabric Gold → Power BI / SQL analytics.
-
-## Part A – Understand the business workload (30 min)
-
-1. Read the business goals and target analytical questions in the business requirements.
-2. Identify the master-data entities: Customer, Product, Supplier, Plant.
-3. Identify transactional entities: SalesOrder, SalesOrderDetail, InventoryMovement, Production.
-4. For each entity, record its business grain and natural/business key using the data dictionary.
-5. Explain which entities are dimensions, facts, or reference data and why.
-
-**Checkpoint A:** You can explain the purpose and grain of all eight entities.
-
-## Part B – Build the source inventory (45 min)
-
-1. Open `03_Databricks_Reference/Migration_Inventory_Template.csv`.
-2. Add rows for all eight source tables and the key processing notebooks/jobs described in the scenario.
-3. For every notebook/job, record its inputs, outputs, schedule, dependencies, and platform-specific constructs.
-4. Flag DBFS/mount paths, `dbutils`, widgets, secret scopes, Delta MERGE, and job task dependencies for assessment.
-5. Assign a migration priority based on business criticality and dependency order.
-
-Do not mark a feature as unsupported solely because it looks different. Record the required behavior and validate the Fabric implementation against current product capabilities.
-
-**Checkpoint B:** Inventory includes source objects, dependencies, risks, target candidates, and priority.
-
-## Part C – Map to Fabric (45 min)
-
-Create a source-to-target mapping table with at least these rows:
-
-| Source concept | Fabric target candidate | Migration decision |
+| Domain | Entity | Grain |
 |---|---|---|
-| Databricks workspace | Fabric workspace(s) | Separate environments according to lifecycle and access needs. |
-| DBFS/mount paths | OneLake/Lakehouse Files | Replace path assumptions; test file access and shortcuts/connectors. |
-| Delta tables | Fabric Lakehouse Delta tables | Validate supported Delta features and table behavior. |
-| Databricks notebooks | Fabric notebooks | Refactor platform-specific utilities and parameters. |
-| Databricks Jobs | Data Factory pipelines / notebook orchestration | Rebuild dependencies, retries, and operational monitoring. |
-| Unity Catalog controls | Fabric governance, workspace roles, OneLake security, lineage | Map controls and responsibilities; do not assume feature equivalence. |
-| Databricks SQL/BI | Warehouse, SQL analytics endpoint, Power BI | Select based on workload and consumption pattern. |
+| Master data | Customer | One customer (or customer version for history) |
+| Master data | Product | One product |
+| Procurement | Supplier | One supplier |
+| Operations | Plant | One plant |
+| Commercial | SalesOrder | One order header |
+| Commercial | SalesOrderDetail | One order line |
+| Supply chain | InventoryMovement | One stock movement |
+| Manufacturing | Production | One production record |
 
-For each mapping, write:
-- What stays the same.
-- What changes.
-- What must be tested.
-- What could block the migration.
+The target logical architecture is:
 
-## Part D – Design migration waves (30 min)
+```text
+Source extracts / Databricks landing
+             |
+             v
+       OneLake Files
+             |
+             v
+      Bronze Lakehouse
+             |
+             v
+      Silver Lakehouse
+             |
+             v
+       Gold Lakehouse
+             |
+       +-----+------+
+       |            |
+   SQL endpoint   Power BI
+```
 
-Propose three waves:
-1. Foundation: workspace, access, Lakehouse, naming, Git, source inventory.
-2. Data engineering: Bronze/Silver, incremental processing, quality and orchestration.
-3. Consumption and operations: Gold, semantic model, security, monitoring, deployment.
+---
 
-For each wave define entry criteria, exit criteria, validation, and rollback approach.
+# Task 1 – Review the business problem
 
-## Practice – Migration risk review (20 min)
+1. Open [Business_Requirements.md](../../01_Business_Scenario/Business_Requirements.md).
+2. Read the company overview and business goals.
+3. Scroll to the section **Target analytical questions**.
+4. For each business question, identify the source tables needed to answer it.
+5. Create a new local file named `Northstar_Business_Requirements_Notes.md` in your working copy of the repository.
+6. Record the following:
+   - Business goal.
+   - Source entities involved.
+   - Expected output (report, KPI, or operational view).
+   - Data freshness expectation (write a reasonable assumption and mark it as an assumption).
+   - Validation approach.
 
-Review these risks and add at least two of your own:
-- Platform-specific code is copied without refactoring.
-- Delta behavior differs from the source assumptions.
-- A source table is migrated before its dependencies.
-- Security permissions are not mapped.
-- Row counts match but business aggregates do not.
-- A reset or failed run leaves incomplete data.
+**Expected result:** You have a business-to-data mapping for at least five analytical questions.
 
-Rank each risk by likelihood and impact; propose a mitigation and owner role.
+# Task 2 – Inspect the source data dictionary
 
-## Challenge – Make the migration decision (25 min)
+1. Open [Data_Dictionary.md](../../01_Business_Scenario/Data_Dictionary.md).
+2. Review the eight entities and their grains.
+3. Open the [Initial_Load dataset folder](../../02_Datasets/Initial_Load).
+4. Inspect the column headers in each CSV file.
+5. Identify the candidate primary/business key for every entity:
 
-The source team uses a Databricks notebook that reads from a DBFS mount, calls a secret scope, performs a Delta MERGE, and is triggered by a multi-task job.
+| Entity | Candidate key |
+|---|---|
+| Customer | CustomerID |
+| Product | ProductID |
+| Supplier | SupplierID |
+| Plant | PlantID |
+| SalesOrder | SalesOrderID |
+| SalesOrderDetail | SalesOrderDetailID |
+| InventoryMovement | InventoryMovementID |
+| Production | ProductionID |
 
-Write a one-page migration decision:
-- Which parts can be reused conceptually?
-- Which parts must be rewritten?
-- Which Fabric components are candidates?
-- What security and deployment questions remain?
-- What tests are required before production cutover?
+6. Open each file in a text editor or spreadsheet viewer and inspect at least five rows.
+7. Record possible relationships:
+   - SalesOrder.CustomerID → Customer.CustomerID
+   - SalesOrder.PlantID → Plant.PlantID
+   - SalesOrderDetail.SalesOrderID → SalesOrder.SalesOrderID
+   - SalesOrderDetail.ProductID → Product.ProductID
+   - InventoryMovement.PlantID → Plant.PlantID
+   - InventoryMovement.ProductID → Product.ProductID
+   - Production.PlantID → Plant.PlantID
+   - Production.ProductID → Product.ProductID
 
-## Submission evidence
+8. Record any relationship you cannot validate from the source extract. Do not assume referential integrity simply because column names match.
 
-Save your completed inventory, source-to-target mapping, wave plan, and risk register in your own approved storage. Do not commit participant answers to this public starter repository.
+**Expected result:** You can explain each entity's grain and identify key relationships.
 
-## Completion checklist
+# Task 3 – Build the Databricks workload inventory
 
-- [ ] Business entities and grains understood.
-- [ ] Source inventory completed.
-- [ ] Platform-specific constructs identified.
-- [ ] Fabric target mapping documented.
-- [ ] Migration waves and validation gates defined.
-- [ ] Risk register and migration decision completed.
+1. Open [Migration_Inventory_Template.csv](../../03_Databricks_Reference/Migration_Inventory_Template.csv).
+2. Download the file to your working folder.
+3. Open it in Excel or a text editor.
+4. Keep the supplied sample entries as examples.
+5. Add inventory entries for each of the eight source tables.
+6. Add at least these logical processing objects:
+   - Bronze ingestion notebook.
+   - Silver customer cleansing notebook.
+   - Sales transformation notebook.
+   - Inventory transformation notebook.
+   - Gold model notebook.
+   - Daily orchestration workflow.
+7. For each entry, populate:
+   - Object name and object type.
+   - Source location and inputs.
+   - Outputs and downstream dependencies.
+   - Schedule or trigger.
+   - Databricks-specific features.
+   - Security dependencies.
+   - Data-quality rules.
+   - Candidate Fabric item.
+   - Migration action and priority.
+8. Save your completed file as `Northstar_Migration_Inventory.csv`.
+
+**Expected result:** The inventory covers all source entities and at least six logical processing/orchestration objects.
+
+# Task 4 – Identify Databricks-specific constructs
+
+1. Open [Source_Architecture.md](../../01_Business_Scenario/Source_Architecture.md).
+2. Review the source processing characteristics.
+3. Create a table in your notes with the following constructs:
+
+| Source construct | What you must discover | Migration question |
+|---|---|---|
+| DBFS/mount paths | How notebooks locate files | What OneLake path or connector replaces it? |
+| dbutils | File, secret, or notebook utilities used | What supported Fabric API or design replaces each behavior? |
+| Widgets/parameters | How jobs pass runtime values | How will Fabric notebooks receive parameters? |
+| Delta MERGE | Match keys and update/insert behavior | Does the target runtime support the required semantics? |
+| Secret scopes | Credentials and identity access | What approved identity and secret-management pattern is used? |
+| Databricks Jobs | Task graph, retry, schedule | How will dependencies and retries be orchestrated? |
+| Unity Catalog | Governance and data access | Which Fabric controls provide the required behavior? |
+
+4. For each construct, classify the work as:
+   - Reuse as-is (only when verified).
+   - Refactor.
+   - Re-architect.
+   - Retire.
+5. Record the test needed to approve the migration decision.
+
+**Expected result:** You have a platform-specific refactoring list, not just a product-name mapping.
+
+# Task 5 – Design the Fabric target architecture
+
+1. Open [Target_Architecture.md](../../01_Business_Scenario/Target_Architecture.md).
+2. Review the logical flow.
+3. Create a design document named `Northstar_Fabric_Target_Design.md`.
+4. Include:
+   - Workspace strategy (development, test, production).
+   - Lakehouse strategy for Bronze, Silver, Gold.
+   - File landing and source naming conventions.
+   - Notebook responsibilities.
+   - Pipeline/orchestration responsibilities.
+   - Data-quality and quarantine design.
+   - Monitoring and audit metadata.
+   - Security and access control assumptions.
+   - Power BI/SQL consumption approach.
+5. Use this candidate mapping as a starting point:
+
+| Databricks source | Fabric candidate |
+|---|---|
+| Workspace | Fabric workspace(s) |
+| DBFS/mount | OneLake/Lakehouse Files or supported integration |
+| Delta tables | Fabric Lakehouse Delta tables |
+| Notebooks | Fabric notebooks (refactor platform APIs) |
+| Jobs/workflows | Fabric Data Factory pipelines and notebook orchestration |
+| Unity Catalog | Fabric governance, workspace roles, OneLake security, lineage |
+| Databricks SQL | Fabric Warehouse or Lakehouse SQL analytics endpoint |
+| BI consumption | Power BI semantic model and reports |
+
+6. For each row, explain the behavior that must be validated. Avoid claiming one-to-one feature parity.
+
+**Expected result:** A target architecture description with explicit assumptions and decisions.
+
+# Task 6 – Create migration waves and validation gates
+
+1. Create a section named **Migration Waves** in your design document.
+2. Define the following suggested waves:
+
+   **Wave 1 – Platform foundation**
+   - Workspace and access setup.
+   - Capacity and environment readiness.
+   - Landing, naming, and source inventory.
+   - Git and release approach.
+
+   **Wave 2 – Data engineering**
+   - Bronze ingestion.
+   - Silver cleansing and conformance.
+   - Incremental processing and SCD.
+   - Quality, orchestration, and reconciliation.
+
+   **Wave 3 – Consumption and operations**
+   - Gold dimensions/facts.
+   - Semantic models and reports.
+   - Monitoring, governance, and deployment.
+   - Cutover and support.
+
+3. For each wave, define:
+   - Entry criteria.
+   - Deliverables.
+   - Exit criteria.
+   - Validation checks.
+   - Rollback/recovery approach.
+   - Business owner and technical owner roles.
+
+**Expected result:** A wave plan with measurable exit criteria.
+
+# Task 7 – Complete a migration risk register
+
+1. Open [Migration_Risk_Register_Template.csv](Migration_Risk_Register_Template.csv).
+2. Download the template.
+3. Add at least five further risks. Consider:
+   - Feature differences in Delta behavior.
+   - Data type or precision drift.
+   - Incorrect grain in facts.
+   - Missing referential integrity.
+   - Capacity throttling or long-running Spark sessions.
+   - Role/permission mismatches.
+   - Incomplete data after a failed batch.
+   - Cutover and rollback complexity.
+4. Assign likelihood and impact as Low, Medium, or High.
+5. Provide a mitigation, owner role, and status.
+6. Save the completed file as `Northstar_Migration_Risk_Register.csv`.
+
+**Expected result:** A risk register that can be used in a migration design review.
+
+# Practice – Review a sample migration object
+
+A source Databricks notebook:
+- Reads a CSV from a DBFS mount.
+- Uses a widget for a processing date.
+- Calls a secret scope for a source credential.
+- Writes a Delta table with MERGE.
+- Is triggered by a multi-task Databricks Job.
+
+Answer the following in your design document:
+
+1. Which parts are business logic and may be reusable?
+2. Which parts are platform-specific?
+3. How will the processing date be passed to a Fabric notebook?
+4. How will secrets and identity be handled?
+5. Which Fabric orchestration design would you test?
+6. How will you verify update/insert behavior?
+7. How will you prove that retrying the job does not duplicate data?
+
+# Challenge – Present your migration recommendation
+
+Prepare a one-page recommendation for the Northstar architecture review board. Include:
+- Target architecture.
+- Workload migration waves.
+- Top five risks.
+- Test strategy.
+- Rollback approach.
+- Open decisions requiring business or platform approval.
+
+# Submission evidence
+
+Save these completed artifacts in your own approved storage:
+
+- `Northstar_Business_Requirements_Notes.md`
+- `Northstar_Migration_Inventory.csv`
+- `Northstar_Fabric_Target_Design.md`
+- `Northstar_Migration_Risk_Register.csv`
+- One-page migration recommendation.
+
+Do not commit participant answers to the public starter repository. Do not include credentials, client information, or tenant secrets.
+
+# Troubleshooting
+
+| Issue | Action |
+|---|---|
+| CSV opens with all values in one column | Select comma as the delimiter in your spreadsheet import dialog. |
+| Cannot download a template | Use the GitHub file page and select Raw, or download the repository ZIP. |
+| Source relationship is unclear | Record it as an assumption and propose a validation query for a later lab. |
+| Unsure whether a feature maps directly | Describe the required behavior and a test; do not assume feature parity. |
+| No Databricks workspace is available | Use the supplied reference architecture. A live source connection is not required. |
+
+# Completion checklist
+
+- [ ] Business questions mapped to source entities.
+- [ ] Eight source files and business keys reviewed.
+- [ ] Workload inventory completed.
+- [ ] Databricks-specific constructs classified.
+- [ ] Fabric target design documented.
+- [ ] Migration waves and exit criteria documented.
+- [ ] Risk register completed.
+- [ ] Migration recommendation prepared.
+- [ ] All evidence saved outside the temporary Skillable VM.
