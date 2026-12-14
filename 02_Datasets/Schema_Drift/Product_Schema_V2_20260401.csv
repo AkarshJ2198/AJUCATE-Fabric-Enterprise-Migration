@@ -1,0 +1,3 @@
+ProductID,ProductName,Category,UnitCost,ListPrice,IsActive,ProductFamily,LaunchDate
+P013,Smart Sensor Gateway,IoT,1800,2600,true,Connected Devices,2026-04-01
+P014,Predictive Motor Monitor,IoT,2400,3400,true,Connected Devices,2026-04-01
