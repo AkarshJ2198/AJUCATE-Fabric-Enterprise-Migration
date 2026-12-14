@@ -25,6 +25,7 @@ Northstar leadership needs a trusted analytical model for sales, inventory, and 
 1. Complete Day 2 and Day 4.
 2. Confirm Gold tables exist in `lh_northstar_manufacturing`.
 3. Use a workspace with semantic-model and report creation permissions. If unavailable, complete the SQL and design tasks and record the restriction.
+4. Open the [NB_05_Northstar_Analytics_Validation.py starter source](../../05_Fabric_Notebooks/Gold/NB_05_Northstar_Analytics_Validation.py) for the PySpark KPI and analytical validation steps.
 
 ## Task 1 – Validate the Gold model
 
