@@ -1,0 +1,6 @@
+RiskID,RiskDescription,Likelihood,Impact,Mitigation,Owner,Status
+R001,Databricks-specific utilities copied without refactoring,Medium,High,Inventory dbutils DBFS widgets and secrets then test replacement,Data Engineering Lead,Open
+R002,Delta feature behavior differs between platforms,Medium,High,Test MERGE schema evolution and history semantics with representative data,Platform Architect,Open
+R003,Target permissions do not match source controls,Medium,High,Map identities roles and data access before migration,Security Lead,Open
+R004,Row counts match but business aggregates differ,Medium,High,Reconcile counts and business measures at each layer,Data Quality Lead,Open
+R005,Incomplete batch is published after a retry,Medium,High,Use batch status idempotency and atomic publish patterns,Operations Lead,Open
