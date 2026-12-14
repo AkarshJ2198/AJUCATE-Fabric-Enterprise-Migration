@@ -72,7 +72,13 @@ Complete Days 1–7. Use the repository's synthetic data only. The Skillable VM 
 5. Compare key business totals across Silver and Gold.
 6. Investigate any failed ERROR-level check before proceeding.
 
-## Task 6 – Validate business analytics
+## Task 6 – Refresh Gold after incremental changes
+
+1. Open `NB_03_Northstar_Gold_Model`.
+2. Re-run the notebook after the incremental and SCD exercises so Gold reflects the latest Silver state.
+3. Capture the refreshed Gold table counts and KPI output.
+
+## Task 7 – Validate business analytics
 
 1. Open the Gold SQL analytics endpoint.
 2. Run the sales and production summary queries from Day 5.
@@ -80,7 +86,7 @@ Complete Days 1–7. Use the repository's synthetic data only. The Skillable VM 
 4. Confirm report totals match SQL totals.
 5. If report authoring is not enabled, submit the SQL results and documented semantic model design.
 
-## Task 7 – Complete migration release handover
+## Task 8 – Complete migration release handover
 
 Prepare `Northstar_Capstone_Handover.md` with:
 
@@ -95,7 +101,7 @@ Prepare `Northstar_Capstone_Handover.md` with:
 - Release, rollback, and recovery steps.
 - Two-week post-training support questions for the delivery team.
 
-## Task 8 – Present the capstone
+## Task 9 – Present the capstone
 
 Prepare a 5–7 minute walkthrough:
 
