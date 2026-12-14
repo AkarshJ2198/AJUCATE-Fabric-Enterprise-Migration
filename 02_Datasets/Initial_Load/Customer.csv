@@ -1,0 +1,21 @@
+CustomerID,CustomerName,Segment,City,State,Country,CreditLimit,EffectiveDate,IsActive
+C0001,Apex Components 1,Industrial,Bengaluru,Karnataka,India,50000,2026-01-01,true
+C0002,BluePeak Retail 2,Retail,Pune,Maharashtra,India,75000,2026-01-01,true
+C0003,Cedar Industrial 3,Automotive,Chennai,Tamil Nadu,India,100000,2026-01-01,true
+C0004,Delta Mobility 4,Wholesale,Hyderabad,Telangana,India,125000,2026-01-01,true
+C0005,Evergreen Stores 5,Industrial,Mysuru,Karnataka,India,150000,2026-01-01,true
+C0006,Apex Components 6,Retail,Bengaluru,Maharashtra,India,50000,2026-01-01,true
+C0007,BluePeak Retail 7,Automotive,Pune,Tamil Nadu,India,75000,2026-01-01,true
+C0008,Cedar Industrial 8,Wholesale,Chennai,Telangana,India,100000,2026-01-01,true
+C0009,Delta Mobility 9,Industrial,Hyderabad,Karnataka,India,125000,2026-01-01,true
+C0010,Evergreen Stores 10,Retail,Mysuru,Maharashtra,India,150000,2026-01-01,true
+C0011,Apex Components 11,Automotive,Bengaluru,Tamil Nadu,India,50000,2026-01-01,true
+C0012,BluePeak Retail 12,Wholesale,Pune,Telangana,India,75000,2026-01-01,true
+C0013,Cedar Industrial 13,Industrial,Chennai,Karnataka,India,100000,2026-01-01,true
+C0014,Delta Mobility 14,Retail,Hyderabad,Maharashtra,India,125000,2026-01-01,true
+C0015,Evergreen Stores 15,Automotive,Mysuru,Tamil Nadu,India,150000,2026-01-01,true
+C0016,Apex Components 16,Wholesale,Bengaluru,Telangana,India,50000,2026-01-01,true
+C0017,BluePeak Retail 17,Industrial,Pune,Karnataka,India,75000,2026-01-01,true
+C0018,Cedar Industrial 18,Retail,Chennai,Maharashtra,India,100000,2026-01-01,true
+C0019,Delta Mobility 19,Automotive,Hyderabad,Tamil Nadu,India,125000,2026-01-01,true
+C0020,Evergreen Stores 20,Wholesale,Mysuru,Telangana,India,150000,2026-01-01,true
