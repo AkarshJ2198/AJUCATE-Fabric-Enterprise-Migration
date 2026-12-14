@@ -232,6 +232,10 @@ Add a date-validity check for SalesOrder.OrderDate and a non-negative quantity c
 
 Create a single validation function that accepts a table name, key column, and a list of rules, then writes results to `etl_validation_results`. Add a batch-level status that becomes FAILED when any ERROR rule fails.
 
+## Homework – Quality rule catalogue
+
+Add at least three additional validation rules to your notebook. Submit the rule catalogue, validation results, quarantine sample, reconciliation output, and a short recommendation identifying which failures should block a production batch.
+
 ## Completion checklist
 
 - [ ] Invalid records uploaded and quarantined.
