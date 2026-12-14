@@ -1,0 +1,4 @@
+CustomerID,CustomerName,Segment,City,State,Country,CreditLimit,EffectiveDate,IsActive,ChangeType,BatchID
+C0003,Cedar Industrial 3,Strategic Industrial,Chennai,Tamil Nadu,India,180000,2026-04-01,true,UPDATE,BATCH_20260401
+C0007,Apex Components 7,Automotive,Pune,Maharashtra,India,125000,2026-04-01,true,UPDATE,BATCH_20260401
+C0021,New Horizon Manufacturing,Industrial,Coimbatore,Tamil Nadu,India,100000,2026-04-01,true,INSERT,BATCH_20260401
