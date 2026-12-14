@@ -113,20 +113,34 @@ if not spark.catalog.tableExists("etl_batch_log"):
     batch_schema = """
     BatchID STRING, EntityName STRING, StartTime TIMESTAMP,
     EndTime TIMESTAMP, Status STRING, RowsRead LONG,
-    ErrorMessage STRING
+    RowsInserted LONG, RowsUpdated LONG, ErrorMessage STRING
     """
     spark.createDataFrame([], batch_schema).write.format("delta").saveAsTable("etl_batch_log")
 
+customer_inserted = customer_changes.filter(F.upper("ChangeType") == "INSERT").count()
+customer_updated = customer_changes.filter(F.upper("ChangeType") == "UPDATE").count()
+order_inserted = order_changes.filter(F.upper("ChangeType") == "INSERT").count()
+order_updated = order_changes.filter(F.upper("ChangeType") == "UPDATE").count()
+
 batch_record = [(
     BATCH_ID, "Customer+SalesOrder", datetime.utcnow(), datetime.utcnow(),
-    "SUCCEEDED", int(customer_changes.count() + order_changes.count()), None
+    "SUCCEEDED", int(customer_changes.count() + order_changes.count()),
+    int(customer_inserted + order_inserted), int(customer_updated + order_updated), None
 )]
 batch_df = spark.createDataFrame(
     batch_record,
     "BatchID STRING, EntityName STRING, StartTime TIMESTAMP, EndTime TIMESTAMP, "
-    "Status STRING, RowsRead LONG, ErrorMessage STRING"
+    "Status STRING, RowsRead LONG, RowsInserted LONG, RowsUpdated LONG, ErrorMessage STRING"
 )
 (batch_df.write.format("delta").mode("append").saveAsTable("etl_batch_log"))
 
+# Mark metadata rows complete after both entities have succeeded.
+metadata_delta = DeltaTable.forName(spark, "etl_load_metadata")
+(metadata_delta.update(
+    condition=F.col("BatchID") == BATCH_ID,
+    set={"Status": "'SUCCEEDED'"}
+))
+
+display(spark.table("etl_load_metadata"))
 display(spark.table("etl_batch_log").orderBy(F.col("StartTime").desc()))
 print("Incremental merge completed using source file and target table metadata. Re-run the MERGE cells to test idempotency.")
