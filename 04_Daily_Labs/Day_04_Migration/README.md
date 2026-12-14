@@ -138,9 +138,22 @@ new_versions = (
     .withColumn("StartDate", F.col("EffectiveDate"))
     .withColumn("EndDate", F.lit(None).cast("date"))
     .withColumn("IsCurrent", F.lit(True))
+    .withColumn("_source_file", F.lit("Customer_Changes_20260401.csv"))
+    .withColumn("_batch_id", F.lit("BATCH_20260401"))
+    .withColumn("_ingestion_timestamp", F.current_timestamp())
 )
 
-(new_versions.write.format("delta").mode("append")
+target_columns = spark.table("silver_customer_scd2").columns
+new_versions = new_versions.select(*target_columns)
+
+# Prevent the same source batch from appending a second current version.
+already_loaded = (
+    spark.table("silver_customer_scd2")
+    .filter(F.col("_batch_id") == "BATCH_20260401")
+    .select("CustomerID").distinct()
+)
+to_insert = new_versions.join(already_loaded, "CustomerID", "left_anti")
+(to_insert.write.format("delta").mode("append")
  .saveAsTable("silver_customer_scd2"))
 
 display(
