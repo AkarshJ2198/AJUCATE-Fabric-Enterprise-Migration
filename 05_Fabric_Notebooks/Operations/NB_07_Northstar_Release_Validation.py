@@ -1,6 +1,7 @@
 # Fabric Notebook: NB_07_Northstar_Release_Validation
 # Attach lh_northstar_manufacturing. Run after the release candidate is deployed.
 from pyspark.sql import functions as F
+from datetime import datetime
 
 RELEASE_ID = "NORTHSTAR_RELEASE_001"
 
@@ -64,7 +65,7 @@ summary = [(
     int(null_detail_ids),
     int(missing_customers),
     int(missing_products),
-    F.current_timestamp()
+    datetime.utcnow()
 )]
 release_df = spark.createDataFrame(
     summary,
