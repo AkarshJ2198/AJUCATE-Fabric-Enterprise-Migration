@@ -136,6 +136,10 @@ Create a permission matrix for the Northstar personas and data layers. Include t
 
 Design a promotion strategy using Git branches and Dev/Test/Prod stages. Include automated validation gates, manual approval, environment-specific configuration, and a rollback trigger.
 
+## Homework – Release and access pack
+
+Submit the workspace role matrix, Lakehouse access proposal, lineage evidence, release checklist, and rollback plan. If Git integration or deployment pipelines were unavailable, include the observed limitation and a practical alternative release process.
+
 ## Completion checklist
 
 - [ ] Workspace roles reviewed.
