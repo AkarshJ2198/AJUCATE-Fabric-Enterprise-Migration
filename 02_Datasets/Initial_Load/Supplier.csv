@@ -1,0 +1,9 @@
+SupplierID,SupplierName,SupplierTier,City,IsActive
+S001,Precision Parts 1,Strategic,Bengaluru,true
+S002,Metro Metals 2,Preferred,Pune,true
+S003,Nova Electrical 3,Standard,Chennai,true
+S004,Summit Tools 4,Strategic,Coimbatore,true
+S005,Precision Parts 5,Preferred,Bengaluru,true
+S006,Metro Metals 6,Standard,Pune,true
+S007,Nova Electrical 7,Strategic,Chennai,true
+S008,Summit Tools 8,Preferred,Coimbatore,true
