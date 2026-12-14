@@ -1,0 +1,9 @@
+SourceFile,TargetTable,ExpectedRows
+Customer.csv,bronze_customer,20
+Product.csv,bronze_product,12
+Supplier.csv,bronze_supplier,8
+Plant.csv,bronze_plant,4
+SalesOrder.csv,bronze_salesorder,25
+SalesOrderDetail.csv,bronze_salesorderdetail,50
+InventoryMovement.csv,bronze_inventorymovement,30
+Production.csv,bronze_production,20
