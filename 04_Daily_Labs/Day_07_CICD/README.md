@@ -26,6 +26,7 @@ Northstar is preparing to promote its data platform from development to test and
 1. Complete Days 2–6.
 2. Have access to the training workspace.
 3. Git integration and deployment pipeline capabilities depend on tenant settings, workspace role, and capacity. If unavailable, complete the design and evidence tasks and record the limitation.
+4. Use the [NB_07_Northstar_Release_Validation.py smoke-test notebook](../../05_Fabric_Notebooks/Operations/NB_07_Northstar_Release_Validation.py) after deployment, where notebook execution is available.
 
 ## Task 1 – Review workspace roles
 
