@@ -25,6 +25,7 @@ Northstar wants confidence that every batch is complete, valid, and explainable.
 1. Complete Days 2 and 3.
 2. Confirm Bronze, Silver, and Gold tables exist.
 3. Upload `Customer_Invalid_20260401.csv` into `Files/Source/Invalid_Records`.
+4. Open the [NB_06_Northstar_Data_Quality.py starter source](../../05_Fabric_Notebooks/Quality/NB_06_Northstar_Data_Quality.py) and copy its cells into the notebook.
 
 ## Task 1 – Upload invalid records
 
