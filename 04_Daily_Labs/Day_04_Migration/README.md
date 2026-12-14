@@ -68,7 +68,7 @@ from delta.tables import DeltaTable
 
 if not spark.catalog.tableExists("silver_customer_scd2"):
     seed = (
-        spark.table("silver_customer")
+        spark.table("bronze_customer")
         .withColumn("StartDate", F.to_date("EffectiveDate"))
         .withColumn("EndDate", F.lit(None).cast("date"))
         .withColumn("IsCurrent", F.lit(True))
