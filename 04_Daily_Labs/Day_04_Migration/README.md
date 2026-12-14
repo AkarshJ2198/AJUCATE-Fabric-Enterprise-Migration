@@ -24,6 +24,7 @@ Northstar is moving PySpark and Delta workloads from Databricks to Fabric. The m
 ## Prerequisites
 
 1. Complete Day 2 and Day 3.
+2. Open the [NB_04_Northstar_Databricks_Migration.py starter source](../../05_Fabric_Notebooks/Migration/NB_04_Northstar_Databricks_Migration.py); use it as the notebook code reference.
 2. Confirm `silver_customer` and `silver_product` exist.
 3. Upload `Customer_Changes_20260401.csv` and `Product_Schema_V2_20260401.csv` into their corresponding Lakehouse folders.
 
